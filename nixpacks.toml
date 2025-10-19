@@ -1,0 +1,42 @@
+# nixpacks.toml
+
+# Specify the PHP version if not automatically detected or you need a specific one
+# [phase.setup]
+# pkgs = ["php", "phpPackages.composer"] # Nixpacks usually detects these
+
+[start]
+cmd = ["php", "artisan", "php-fpm", "--host=0.0.0.0", "--port=9000"] # If using Octane
+# Or for PHP-FPM (assuming it's installed/configured by Nixpacks implicitly)
+# cmd = ["php-fpm", "-F"] # -F runs FPM in foreground
+
+# Recommended: Define your custom web root for Nginx
+# This helps if Nginx needs to serve from /public
+# (Note: This 'web_server' setting might not directly influence Nginx if Nginx is external.
+# It's more about how the app image expects to be served).
+# You'll still configure Nginx to point to /var/www/public inside its container.
+# [web_server]
+# root = "public"
+
+[phases.install]
+# Custom install command if composer install needs specific flags
+# You might need to adjust based on your app's dependencies
+# cmd = "composer install --no-dev --optimize-autoloader"
+
+[phases.build]
+# Commands to run *after* dependencies are installed but before the image is finalized
+# For Laravel, this might include things like:
+# npm run build (if you have a frontend build step)
+# php artisan migrate (if migrations should run during build, common for immutable deployments)
+# php artisan optimize
+cmds = [
+    "php artisan migrate --force", # Run migrations during build time for immutable deployments
+    "php artisan optimize"
+]
+
+[environments]
+# Define environment variables needed during build or runtime
+# For example, if you need a specific APP_ENV for the build process
+# APP_ENV = "production"
+
+# For Laravel, you'll want to ensure your .env is handled via secrets in Coolify
+# or provided as environment variables during runtime.
